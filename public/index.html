@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StatementPro — Bank Statement Converter</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#0a0f1a;--card:#111827;--card2:#1a2234;
+    --teal:#10b981;--teal2:#059669;
+    --text:#e2e8f0;--muted:#94a3b8;--border:#1e3a5f;
+  }
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
+  nav{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;
+    border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;
+    background:rgba(10,15,26,0.95);backdrop-filter:blur(10px)}
+  .logo{display:flex;align-items:center;gap:10px}
+  .logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--teal),var(--teal2));
+    border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+  .logo-text{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;color:#fff}
+  .logo-sub{font-size:10px;color:var(--muted);letter-spacing:1px}
+
+  .page{display:none;animation:fadeIn 0.3s ease}
+  .page.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+  /* HOME */
+  .hero{text-align:center;padding:60px 24px 40px;max-width:800px;margin:0 auto}
+  .badge{display:inline-flex;align-items:center;gap:6px;background:rgba(16,185,129,0.1);
+    border:1px solid rgba(16,185,129,0.3);border-radius:20px;padding:5px 14px;
+    font-size:12px;color:var(--teal);margin-bottom:20px}
+  h1{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(28px,6vw,52px);
+    line-height:1.1;color:#fff;margin-bottom:12px}
+  h1 span{color:var(--teal)}
+  .subtitle{color:var(--muted);font-size:15px;line-height:1.7;margin-bottom:32px}
+
+  .upload-zone{border:2px dashed var(--border);border-radius:20px;padding:40px 24px;
+    background:rgba(17,24,39,0.5);cursor:pointer;transition:all 0.3s;margin-bottom:12px;text-align:center}
+  .upload-zone:hover,.upload-zone.drag{border-color:var(--teal);background:rgba(16,185,129,0.05)}
+  .upload-zone.has-file{border-color:var(--teal);border-style:solid;background:rgba(16,185,129,0.05)}
+  #fileInput{display:none}
+
+  .convert-btn{width:100%;max-width:420px;background:linear-gradient(135deg,var(--teal),var(--teal2));
+    color:#fff;border:none;border-radius:14px;padding:16px;font-size:16px;
+    font-family:'Syne',sans-serif;font-weight:700;cursor:pointer;transition:all 0.3s;
+    box-shadow:0 8px 32px rgba(16,185,129,0.25);display:block;margin:0 auto}
+  .convert-btn:disabled{background:#1e293b;color:var(--muted);cursor:not-allowed;box-shadow:none}
+
+  /* FEATURES */
+  .section{max-width:900px;margin:0 auto;padding:20px 24px 50px}
+  .section h2{font-family:'Syne',sans-serif;font-weight:800;font-size:24px;color:#fff;
+    text-align:center;margin-bottom:24px}
+  .feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+  .feat-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px}
+  .feat-icon{font-size:26px;margin-bottom:10px}
+  .feat-title{font-family:'Syne',sans-serif;font-weight:700;color:#fff;font-size:14px;margin-bottom:6px}
+  .feat-desc{color:var(--muted);font-size:12px;line-height:1.6}
+
+  /* PRICING */
+  .price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+  .price-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:22px;position:relative}
+  .price-card.popular{border-color:var(--teal)}
+  .pop-badge{position:absolute;top:-11px;left:50%;transform:translateX(-50%);
+    background:var(--teal);color:#fff;font-size:10px;font-weight:700;padding:3px 12px;
+    border-radius:20px;font-family:'Syne',sans-serif;white-space:nowrap}
+  .price-name{font-family:'Syne',sans-serif;font-weight:800;font-size:15px;color:#fff;margin-bottom:4px}
+  .price-amt{font-family:'Syne',sans-serif;font-weight:800;font-size:26px;color:#fff;margin:10px 0 16px}
+  .price-amt span{font-size:13px;color:var(--muted)}
+  .pf{display:flex;gap:7px;margin-bottom:8px;align-items:flex-start}
+  .pf-check{color:var(--teal);font-size:12px;flex-shrink:0;margin-top:1px}
+  .pf-text{color:#cbd5e1;font-size:12px}
+
+  /* RESULTS */
+  .results-page{max-width:1100px;margin:0 auto;padding:24px}
+  .back-btn{display:inline-flex;align-items:center;gap:6px;color:var(--muted);
+    cursor:pointer;font-size:14px;margin-bottom:20px}
+  .sum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:18px}
+  .sum-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+  .sum-icon{font-size:18px;margin-bottom:4px}
+  .sum-label{color:var(--muted);font-size:10px;letter-spacing:0.5px;margin-bottom:3px}
+  .sum-val{font-family:'Syne',sans-serif;font-weight:700;color:#fff;font-size:13px}
+  .action-bar{display:flex;justify-content:flex-end;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .dl-btn{color:#fff;border:none;border-radius:10px;padding:10px 18px;
+    font-family:'Syne',sans-serif;font-weight:700;cursor:pointer;font-size:13px;
+    display:flex;align-items:center;gap:6px}
+  .dl-csv{background:linear-gradient(135deg,var(--teal),var(--teal2))}
+  .dl-xls{background:linear-gradient(135deg,#3b82f6,#1d4ed8)}
+  .filter-bar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .fb{background:var(--card);border:1px solid var(--border);color:var(--muted);
+    border-radius:8px;padding:6px 14px;font-size:12px;cursor:pointer;transition:all 0.2s}
+  .fb.active{border-color:var(--teal);color:var(--teal);background:rgba(16,185,129,0.1)}
+  .table-wrap{background:var(--card);border-radius:18px;border:1px solid var(--border);overflow:hidden}
+  .table-scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse}
+  th{padding:12px 14px;text-align:left;font-size:11px;color:var(--teal);
+    font-family:'Syne',sans-serif;font-weight:700;letter-spacing:1px;
+    background:rgba(16,185,129,0.08);border-bottom:1px solid var(--border);white-space:nowrap}
+  td{padding:11px 14px;font-size:13px;border-bottom:1px solid rgba(30,41,59,0.5)}
+  tr:last-child td{border-bottom:none}
+  tr:nth-child(even){background:rgba(26,34,52,0.3)}
+  .td-date{color:var(--muted);white-space:nowrap}
+  .td-desc{color:#cbd5e1;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .td-dr{color:#f87171;font-family:'Syne',sans-serif;font-weight:600}
+  .td-cr{color:var(--teal);font-family:'Syne',sans-serif;font-weight:600}
+  .td-bal{color:#fff;font-family:'Syne',sans-serif;font-weight:600}
+  .tag{padding:2px 9px;border-radius:20px;font-size:10px;font-family:'Syne',sans-serif;font-weight:700}
+  .tag-dr{background:rgba(248,113,113,0.15);color:#f87171}
+  .tag-cr{background:rgba(16,185,129,0.15);color:var(--teal)}
+
+  /* LOADING */
+  .loading-overlay{display:none;position:fixed;inset:0;background:rgba(10,15,26,0.96);
+    z-index:200;align-items:center;justify-content:center;flex-direction:column;gap:16px}
+  .loading-overlay.show{display:flex}
+  .spinner{width:44px;height:44px;border:3px solid rgba(16,185,129,0.2);
+    border-top:3px solid var(--teal);border-radius:50%;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .load-title{font-family:'Syne',sans-serif;font-weight:700;color:#fff;font-size:18px}
+  .load-sub{color:var(--muted);font-size:13px}
+
+  /* ERROR */
+  .err{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);
+    border-radius:12px;padding:12px 18px;color:#fca5a5;font-size:13px;
+    margin-bottom:14px;display:none}
+  .err.show{display:block}
+
+  footer{border-top:1px solid var(--border);padding:20px 24px;
+    display:flex;justify-content:space-between;align-items:center;
+    color:var(--muted);font-size:12px;flex-wrap:wrap;gap:10px}
+  .footer-logo{font-family:'Syne',sans-serif;font-weight:700;color:var(--teal)}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">
+    <div class="logo-icon">📊</div>
+    <div>
+      <div class="logo-text">StatementPro</div>
+      <div class="logo-sub">AI POWERED</div>
+    </div>
+  </div>
+</nav>
+
+<!-- LOADING -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="load-title">AI Processing...</div>
+  <div class="load-sub">Bank statement parse ho raha hai...</div>
+</div>
+
+<!-- HOME PAGE -->
+<div class="page active" id="homePage">
+  <div class="hero">
+    <div class="badge">✨ AI-Powered • Secure • Instant</div>
+    <h1>Bank Statement<br><span>PDF → Excel</span> Converter</h1>
+    <p class="subtitle">Kisi bhi bank ka PDF statement upload karein — AI automatically<br>saari transactions extract karke clean CSV mein de dega.</p>
+
+    <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+      <input type="file" id="fileInput" accept=".pdf" onchange="handleFileSelect(this)">
+      <div id="uploadContent">
+        <div style="font-size:44px;margin-bottom:14px">☁️</div>
+        <div style="font-family:Syne,sans-serif;font-weight:700;color:#fff;font-size:17px;margin-bottom:6px">PDF yahan drop karein ya click karein</div>
+        <div style="color:var(--muted);font-size:13px">SBI, HDFC, ICICI, Axis, Kotak aur 1000+ banks support</div>
+      </div>
+    </div>
+
+    <div class="err" id="errBox"></div>
+
+    <button class="convert-btn" id="convertBtn" disabled onclick="startConvert()">
+      🔄 Convert to CSV
+    </button>
+  </div>
+
+  <!-- FEATURES -->
+  <div class="section">
+    <h2>Kyun choose karein StatementPro?</h2>
+    <div class="feat-grid">
+      <div class="feat-card"><div class="feat-icon">🔒</div><div class="feat-title">100% Secure</div><div class="feat-desc">API key kabhi browser mein nahi aati. Saara processing secure server pe hota hai.</div></div>
+      <div class="feat-card"><div class="feat-icon">🤖</div><div class="feat-title">AI-Powered</div><div class="feat-desc">Google Gemini AI se smart parsing — kisi bhi format ka statement detect hoga.</div></div>
+      <div class="feat-card"><div class="feat-icon">⚡</div><div class="feat-title">Instant Results</div><div class="feat-desc">Seconds mein saari transactions structured table mein mil jaati hain.</div></div>
+      <div class="feat-card"><div class="feat-icon">🏦</div><div class="feat-title">1000+ Banks</div><div class="feat-desc">SBI, HDFC, ICICI, Axis, Kotak aur duniya bhar ke banks support.</div></div>
+    </div>
+  </div>
+
+  <!-- PRICING -->
+  <div class="section">
+    <h2>Simple, Transparent Pricing</h2>
+    <div class="price-grid">
+      <div class="price-card">
+        <div class="price-name">Starter</div>
+        <div style="color:var(--muted);font-size:12px">Individuals ke liye</div>
+        <div class="price-amt">₹749<span>/month</span></div>
+        <div class="pf"><span class="pf-check">✓</span><span class="pf-text">10 statements/month</span></div>
+        <div class="pf"><span class="pf-check">✓</span><span class="pf-text">CSV download</span></div>
+        <div class="pf"><span class="pf-check">✓</span><span class="pf-text">Email support</span></div>
+      </div>
+      <div class="price-card popular">
+        <div class="pop-badge">POPULAR</div>
+        <div class="price-name">Professional</div>
+        <div style="color:var(--muted);font-size:12px">Small businesses ke liye</div>
+        <div class="price-amt">₹2,499<span>/month</span></div>
+        <div class="pf"><span class="pf-check">✓</span><span class="pf-text">100 statements/month</span></div>
+        <div class="pf"><span class="pf-check">✓</span><span class="pf-text">CSV & Excel export</span></div>
+        <div class="pf"><span class="pf-check">✓</span><span class="pf-text">Batch processing</span></div>
+        <div class="pf"><span class="pf-check">✓</span><span class="pf-text">API access</span></div>
+      </div>
+      <div class="price-card">
+        <div class="price-name">Enterprise</div>
+        <div style="color:var(--muted);font-size:12px">Large organizations ke liye</div>
+        <div class="price-amt">₹7,999<span>/month</span></div>
+        <div class="pf"><span class="pf-check">✓</span><span class="pf-text">Unlimited statements</span></div>
+        <div class="pf"><span class="pf-check">✓</span><span class="pf-text">All export formats</span></div>
+        <div class="pf"><span class="pf-check">✓</span><span class="pf-text">24/7 support</span></div>
+        <div class="pf"><span class="pf-check">✓</span><span class="pf-text">Custom integrations</span></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-logo">© 2026 StatementPro — Secure AI Powered</div>
+    <div style="display:flex;gap:16px"><span style="cursor:pointer">Privacy</span><span style="cursor:pointer">Terms</span></div>
+  </footer>
+</div>
+
+<!-- RESULTS PAGE -->
+<div class="page" id="resultsPage">
+  <div class="results-page">
+    <div class="back-btn" onclick="showPage('home')">← Naya Convert Karo</div>
+    <div class="sum-grid" id="sumGrid"></div>
+    <div class="action-bar">
+      <button class="dl-btn dl-csv" onclick="downloadCSV()">⬇️ CSV Download</button>
+      <button class="dl-btn dl-xls" onclick="downloadExcel()">⬇️ Excel Download</button>
+    </div>
+    <div class="filter-bar">
+      <button class="fb active" onclick="filterTable('all',this)">All</button>
+      <button class="fb" onclick="filterTable('credit',this)">Credit Only</button>
+      <button class="fb" onclick="filterTable('debit',this)">Debit Only</button>
+    </div>
+    <div class="table-wrap">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>DATE</th><th>DESCRIPTION</th>
+              <th>DEBIT</th><th>CREDIT</th>
+              <th>BALANCE</th><th>TYPE</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let selectedFile = null;
+  let allTransactions = [];
+  let bankInfo = {};
+
+  // Drag & Drop
+  const zone = document.getElementById('uploadZone');
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault(); zone.classList.remove('drag');
+    handleFile(e.dataTransfer.files[0]);
+  });
+
+  function handleFileSelect(input) { if(input.files[0]) handleFile(input.files[0]); }
+
+  function handleFile(f) {
+    if(f.type !== 'application/pdf') { showErr('Sirf PDF files allowed hain!'); return; }
+    selectedFile = f;
+    showErr('');
+    document.getElementById('uploadContent').innerHTML = `
+      <div style="font-size:40px;margin-bottom:10px">📄</div>
+      <div style="font-family:Syne,sans-serif;font-weight:700;color:#10b981;font-size:17px;margin-bottom:4px">${f.name}</div>
+      <div style="color:var(--muted);font-size:13px">${(f.size/1024).toFixed(1)} KB •
+        <span style="color:#10b981;cursor:pointer" onclick="clearFile(event)">Change</span></div>`;
+    zone.classList.add('has-file');
+    document.getElementById('convertBtn').disabled = false;
+  }
+
+  function clearFile(e) {
+    e.stopPropagation(); selectedFile = null;
+    document.getElementById('uploadContent').innerHTML = `
+      <div style="font-size:44px;margin-bottom:14px">☁️</div>
+      <div style="font-family:Syne,sans-serif;font-weight:700;color:#fff;font-size:17px;margin-bottom:6px">PDF yahan drop karein ya click karein</div>
+      <div style="color:var(--muted);font-size:13px">SBI, HDFC, ICICI, Axis, Kotak aur 1000+ banks support</div>`;
+    zone.classList.remove('has-file');
+    document.getElementById('convertBtn').disabled = true;
+  }
+
+  async function startConvert() {
+    if(!selectedFile) return;
+    document.getElementById('loadingOverlay').classList.add('show');
+    showErr('');
+
+    try {
+      // Convert PDF to base64
+      const base64 = await fileToBase64(selectedFile);
+
+      // Send to our SECURE backend - API key never leaves server
+      const res = await fetch('/api/convert', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          pdfBase64: base64,
+          mimeType: 'application/pdf'
+        })
+      });
+
+      const data = await res.json();
+
+      if(data.error) throw new Error(data.error);
+
+      allTransactions = data.transactions || [];
+      bankInfo = data;
+      showResults();
+
+    } catch(err) {
+      showErr('Error: ' + err.message);
+    } finally {
+      document.getElementById('loadingOverlay').classList.remove('show');
+    }
+  }
+
+  function showResults() {
+    const total = allTransactions.length;
+    const debit = allTransactions.reduce((s,t) => s + (parseFloat((t.debit||'0').replace(/[^0-9.]/g,''))||0), 0);
+    const credit = allTransactions.reduce((s,t) => s + (parseFloat((t.credit||'0').replace(/[^0-9.]/g,''))||0), 0);
+
+    document.getElementById('sumGrid').innerHTML = [
+      {icon:'🏦',label:'Bank',val:bankInfo.bank_name||'N/A'},
+      {icon:'📅',label:'Period',val:bankInfo.period||'N/A'},
+      {icon:'📋',label:'Transactions',val:total},
+      {icon:'🔴',label:'Total Debit',val:'₹'+debit.toLocaleString('en-IN',{maximumFractionDigits:0})},
+      {icon:'🟢',label:'Total Credit',val:'₹'+credit.toLocaleString('en-IN',{maximumFractionDigits:0})},
+    ].map(c=>`<div class="sum-card"><div class="sum-icon">${c.icon}</div><div class="sum-label">${c.label.toUpperCase()}</div><div class="sum-val">${c.val}</div></div>`).join('');
+
+    renderTable(allTransactions);
+    showPage('results');
+  }
+
+  function renderTable(data) {
+    document.getElementById('tableBody').innerHTML = data.map(t=>`
+      <tr>
+        <td class="td-date">${t.date||'—'}</td>
+        <td class="td-desc" title="${t.description||''}">${t.description||'—'}</td>
+        <td class="td-dr">${t.debit||'—'}</td>
+        <td class="td-cr">${t.credit||'—'}</td>
+        <td class="td-bal">${t.balance||'—'}</td>
+        <td><span class="tag ${t.type==='credit'?'tag-cr':'tag-dr'}">${(t.type||'—').toUpperCase()}</span></td>
+      </tr>`).join('');
+  }
+
+  function filterTable(type, btn) {
+    document.querySelectorAll('.fb').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    renderTable(type==='all'?allTransactions:allTransactions.filter(t=>t.type===type));
+  }
+
+  function downloadCSV() {
+    const headers = ['Date','Description','Debit','Credit','Balance','Type'];
+    const rows = allTransactions.map(t=>[t.date,`"${(t.description||'').replace(/"/g,"'")}"`,t.debit||'',t.credit||'',t.balance||'',t.type||''].join(','));
+    downloadFile([headers.join(','),...rows].join('\n'), `${bankInfo.bank_name||'Statement'}_transactions.csv`, 'text/csv');
+  }
+
+  function downloadExcel() {
+    const headers = ['Date','Description','Debit','Credit','Balance','Type'];
+    const rows = allTransactions.map(t=>[t.date,t.description||'',t.debit||'',t.credit||'',t.balance||'',t.type||'']);
+    let xml = `<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Transactions"><Table>`;
+    xml += '<Row>'+headers.map(h=>`<Cell><Data ss:Type="String">${h}</Data></Cell>`).join('')+'</Row>';
+    rows.forEach(r=>{xml+='<Row>'+r.map(c=>`<Cell><Data ss:Type="String">${c}</Data></Cell>`).join('')+'</Row>';});
+    xml += '</Table></Worksheet></Workbook>';
+    downloadFile(xml, `${bankInfo.bank_name||'Statement'}_transactions.xls`, 'application/vnd.ms-excel');
+  }
+
+  function downloadFile(content, name, type) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([content],{type}));
+    a.download = name; a.click();
+  }
+
+  function fileToBase64(file) {
+    return new Promise((res,rej)=>{
+      const r = new FileReader();
+      r.onload = ()=>res(r.result.split(',')[1]);
+      r.onerror = ()=>rej(new Error('File read failed'));
+      r.readAsDataURL(file);
+    });
+  }
+
+  function showErr(msg) {
+    const b = document.getElementById('errBox');
+    b.textContent = msg; b.className = 'err'+(msg?' show':'');
+  }
+
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById(name+'Page').classList.add('active');
+    window.scrollTo(0,0);
+  }
+</script>
+</body>
+</html>
